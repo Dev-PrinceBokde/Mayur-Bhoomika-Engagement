@@ -1,0 +1,804 @@
+/* Engagement – tap, the ring box opens, the film stops on its last frame, and then the page
+   scrolls on over the cream floral wallpaper.
+   The page colour is the cream of the film's last frame (its bottom rows), and the wallpaper's
+   cream was matched to it, so the film, the page and the wallpaper are one surface. */
+
+:root { --cream: #F2E0CA; }
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+/* clip, where supported: cuts off anything wider than the screen without making the page body a
+   scroll box of its own, so the phone scrolls the page directly */
+body { background: var(--cream); overflow-x: hidden; overflow-x: clip; }
+img, video { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* no scrolling until the names start being written, near the end of the film (script.js removes the class) */
+html.is-locked, html.is-locked body { overflow: hidden; }
+html.is-locked body { touch-action: none; }
+
+/* Lenis (smooth scrolling, script.js) does the smoothing itself */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* the film: exactly one screen */
+.film { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--cream); user-select: none; -webkit-user-select: none; }
+
+/* Arriving (from the homepage, which fades to this same cream first, or from a shared link): the
+   picture fades in out of the cream once it is ready (script.js adds .is-ready), so it never pops
+   in half-drawn. If the script never runs, it fades in on its own after 2.5 s. */
+.js .film__stage, .js .film__side { opacity: 0; animation: film-show .6s ease 2.5s forwards; }
+.film.is-ready .film__stage, .film.is-ready .film__side { opacity: 1; animation: none; transition: opacity .6s ease; }
+@keyframes film-show { to { opacity: 1; } }
+
+/* Wide screens (computers, tablets held sideways), where the picture stands whole in the middle:
+   its own picture, softly blurred, fills both sides (the ring box first, then the gold circle in
+   the garden once the names are written), melting at the foot into the cream floor. */
+.film__side { display: none; }
+@media (min-aspect-ratio: 3/4) {
+  .film__side {
+    display: block; position: absolute; inset: -6%; pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 52%, transparent 84%);
+            mask-image: linear-gradient(#000 52%, transparent 84%);
+  }
+  .film__side i {
+    position: absolute; inset: 0;
+    background: url("media/film-first.webp") 50% 45% / cover no-repeat;
+    filter: blur(28px) saturate(.9) brightness(1.04);
+  }
+  /* (the garden above the gold circle, rather than the circle's plain cream inside) */
+  .film__side i + i { background-image: url("media/film-last.webp"); background-position: 50% 12%; opacity: 0; transition: opacity 2.4s ease; }
+  .film.is-written .film__side i + i { opacity: 1; }
+}
+
+/* the 9:16 picture, no fades.
+   Phones (and any screen taller than 3:4): it fills the entire screen, centred, so whatever
+   doesn't fit is trimmed evenly from both sides of the picture (top and bottom, or left and right),
+   never all from one side.
+   Wide screens (computers): the whole picture, as tall as the screen, in the middle. */
+.film__stage {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  aspect-ratio: 9 / 16; width: max(100vw, 56.25vh); width: max(100vw, 56.25svh);
+  pointer-events: none;
+  container-type: inline-size;   /* cqw: 1% of the picture's width, so the names scale with it */
+}
+@media (min-aspect-ratio: 3/4) { .film__stage { width: 56.25vh; width: 56.25svh; } }
+
+/* The names, written into the gold circle of the last frame. The circle's cream inside is centred
+   at 49.6% across and 40.1% down the picture, 78.6% of its width across; the words stay well
+   inside it (and below the flower at its top). Each name with "Daughter of" / "Son of" and the
+   parents (on two lines, broken after the "&") under it, and "&" between the two. */
+.film__details {
+  position: absolute; left: 49.6%; top: 40.1%; z-index: 1;
+  width: 62cqw; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.fd { margin: 0; }
+.fd--name { padding: 0 .15em; font: 400 10.4cqw/1.1 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426; }
+.fd--rel { margin-top: .2cqw; font: italic 500 3.4cqw/1.3 'Cormorant Garamond', Georgia, serif; letter-spacing: .02em; color: #8E6E4A; }
+.fd--parents { margin-top: .5cqw; font: 600 3.5cqw/1.3 'Cormorant Garamond', Georgia, serif; color: #5A4330; }
+.fd--parents span { display: block; }
+.fd--amp { margin: 2.2cqw 0 1cqw; font: 400 7.5cqw/1 'Alex Brush', cursive; color: #B08A4E; }
+
+/* hidden until the last moments of the film, then written in one line after another while it plays on */
+.js .film__details .fd { opacity: 0; transform: translateY(2cqw); }
+.film.is-written .film__details .fd {
+  opacity: 1; transform: none;
+  transition: opacity 1.1s ease, transform 1.3s cubic-bezier(.22, .8, .24, 1);
+  transition-delay: calc(var(--i, 0) * .16s + .1s);
+}
+
+/* the picture's height (it is centred in the film), for placing things on it from the outside */
+.film { --stage-h: max(177.78vw, 100vh); }
+@supports (height: 100svh) { .film { --stage-h: max(177.78vw, 100svh); } }
+@media (min-aspect-ratio: 3/4) {
+  .film { --stage-h: 100vh; }
+  @supports (height: 100svh) { .film { --stage-h: 100svh; } }
+}
+
+/* The wallpaper grows out of the film's last frame. As the film finishes, the wallpaper
+   fades in over the plain cream floor at the foot of the picture: from nothing just below the
+   ribbon (82% down the picture) to full at the foot of the screen. Its pattern is lined up with
+   the wallpaper below the film (the bottom of a tile meets the top of the next one exactly where
+   the film ends), so the flowers carry straight on as the page scrolls, with no edge between
+   them. The same picture fills both, so the cream is the same on both sides of the join. */
+.film__floor {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: url("media/wallpaper.webp") 50% 100% / min(100%, 560px) auto repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(50% + .32 * var(--stage-h)), #000 100%);
+          mask-image: linear-gradient(to bottom, transparent calc(50% + .32 * var(--stage-h)), #000 100%);
+  opacity: 0;
+}
+/* it starts with the names (when the page can first be scrolled), a little later, as the box
+   below the circle fades out of the film, so the flowers are there before anyone scrolls to them */
+.film.is-written .film__floor { opacity: 1; transition: opacity 1.4s ease .6s; }
+
+.film__still, .film__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film__video { opacity: 0; }
+.film__still--last { opacity: 1; }
+.js .film__still--last { opacity: 0; transition: opacity .4s linear; }
+/* the first frame stays as a picture until the video really plays, so the start never flashes */
+.film.is-rolling .film__video { opacity: 1; }
+.film.is-rolling .film__still--first { opacity: 0; }
+/* the film played to its end simply stays paused on its last frame; only if it can't play does the
+   last frame as a picture take its place */
+.film.is-fallback .film__still--last { opacity: 1; }
+
+/* tap anywhere; a soft glowing ring on the ring on the box shows where */
+.film__tap { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; display: none; }
+.js .film__tap { display: block; }
+.film__tap:focus-visible { outline: 2px solid #B8892F; outline-offset: -6px; }
+.film__ring { position: absolute; left: 49.6%; top: 37%; z-index: 2; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); display: none; }
+.js .film__ring { display: block; }
+.film__ring i {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid rgba(255, 246, 214, .95);
+  box-shadow: 0 0 22px 4px rgba(255, 210, 120, .7), inset 0 0 14px rgba(255, 220, 140, .55);
+  animation: knock 2.4s cubic-bezier(.22, .8, .24, 1) infinite;
+}
+.film__ring i + i { animation-delay: 1.2s; }
+@keyframes knock { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.film.is-playing .film__ring { opacity: 0; transition: opacity .4s; }
+.film.is-playing .film__ring i { animation: none; }
+.film.is-playing .film__tap { visibility: hidden; }
+
+/* Skip: a small cream pill in the top-right corner (clear of the notch and rounded corners),
+   shown while the film plays */
+.film__skip {
+  position: absolute; z-index: 4;
+  right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top));
+  padding: .62rem .95rem .62rem 1.2rem; border-radius: 999px;
+  border: 1px solid rgba(138, 100, 32, .45); background: rgba(242, 224, 202, .88);
+  box-shadow: 0 2px 10px rgba(74, 46, 26, .12);
+  font: 500 .72rem/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: .24em; text-transform: uppercase; color: #6E4E22;
+  cursor: pointer;
+  opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s;
+}
+.film.can-skip .film__skip { opacity: 1; visibility: visible; transition: opacity .4s; }
+.film__skip:active { transform: scale(.96); }
+.film__skip:focus-visible { outline: 2px solid #B8892F; outline-offset: 3px; }
+
+/* after the film: the cream floral wallpaper (941 × 1672), as wide as a phone screen and repeated
+   down the page; on wider screens it repeats across too, at the size it has on a large phone.
+   It carries on the pattern that grew out of the film's foot (.film__floor: same size, lined up).
+   The invitation's sections go inside it. */
+.scroller {
+  --fw: min(calc(100vw - 32px), 440px);   /* the gold frame's width (.invite) */
+  min-height: 100vh; min-height: 100svh;   /* (the page ends on the ending's picture itself) */
+  background: var(--cream) url("media/wallpaper.webp") 50% 0 / min(100%, 560px) auto repeat;
+  /* Nothing on the page may be wider than the screen. The gold vine above the ring ceremony runs
+     off both sides on purpose; left uncut, it made the page 20-odd px wider than a phone, so once
+     the film was over the whole page could be dragged sideways, leaving a strip of cream on the
+     right (and pushing the music button off the edge). The body's own clip doesn't do it: from
+     the body it passes to the screen itself, where phones ignore it. */
+  overflow-x: clip;
+}
+/* (browsers without clip, e.g. iPhones before iOS 16: the vine's own section cuts it off instead;
+   the extra room at its foot keeps the countdown's last line inside the cut) */
+@supports not (overflow: clip) {
+  .event { overflow: hidden; padding-bottom: 4rem; margin-bottom: -4rem; }
+}
+
+/* The invitation in the gold frame (media/frame.webp, 958 × 1511, transparent), straight after
+   the film, with only a small margin above it.
+   The frame is a border-image cut 200 px from the top (the corners and the flower), 130 from the
+   bottom (the corners and the small crest) and 30 from each side (the double lines), and drawn at
+   the frame's own scale, so the flower and the crest never stretch: if the words need more room,
+   only the straight side lines grow longer. It is never shorter than the picture itself.
+   --fw: the frame's width; --u: 1% of it, so the words scale with the frame. */
+.invite {
+  --u: calc(var(--fw) / 100);
+  display: flex; justify-content: center;
+  padding: 0 16px;
+  /* pulled up over the plain cream at the foot of the film, to just below the ribbon (82% down
+     the picture; --stage-h: the picture's height, as on .film). Hidden until the film is over. */
+  position: relative; z-index: 1;
+  --stage-h: max(177.78vw, 100vh);
+  margin-top: calc(-1 * max(0px, 50vh - .32 * var(--stage-h)));
+}
+@supports (height: 100svh) {
+  .invite { --stage-h: max(177.78vw, 100svh); margin-top: calc(-1 * max(0px, 50svh - .32 * var(--stage-h))); }
+}
+@media (min-aspect-ratio: 3/4) {
+  .invite { --stage-h: 100vh; }
+  @supports (height: 100svh) { .invite { --stage-h: 100svh; } }
+}
+.invite__card {
+  width: var(--fw);
+  min-height: calc(var(--fw) * 1511 / 958);
+  border-style: solid; border-color: transparent;
+  border-width: calc(var(--fw) * 200 / 958) calc(var(--fw) * 30 / 958) calc(var(--fw) * 130 / 958);
+  border-image: url("media/frame.webp") 200 30 130 / 1 / 0 stretch;
+  padding: calc(var(--u) * 3) calc(var(--u) * 7) calc(var(--u) * 5);
+  /* a soft cream wash inside the lines, so the words read clearly over the wallpaper's flowers */
+  background: radial-gradient(closest-side, rgba(246, 233, 216, .9), rgba(246, 233, 216, .55) 70%, rgba(246, 233, 216, 0)) padding-box;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+}
+.ic { margin: 0; text-wrap: balance; }
+.ic--heading {
+  font: 600 calc(var(--u) * 3.4)/1.4 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: .26em; text-transform: uppercase; color: #A07A3E;
+  padding-left: .26em;   /* balances the letter-spacing after the last letter, so the line is centred */
+}
+.ic--intro {
+  margin-top: calc(var(--u) * 4.5);
+  font: italic 500 calc(var(--u) * 4.4)/1.55 'Cormorant Garamond', Georgia, serif; color: #6B5238;
+}
+/* a fine gold line between the words and the names */
+.ic--rule {
+  width: calc(var(--u) * 22); height: 1px; margin: calc(var(--u) * 6) 0 calc(var(--u) * 4);
+  background: linear-gradient(90deg, rgba(176, 138, 78, 0), #B08A4E 50%, rgba(176, 138, 78, 0));
+}
+.ic--name { padding: 0 .15em; font: 400 calc(var(--u) * 12)/1.05 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426; }
+.ic--rel { margin-top: calc(var(--u) * .8); font: italic 500 calc(var(--u) * 3.8)/1.3 'Cormorant Garamond', Georgia, serif; letter-spacing: .02em; color: #8E6E4A; }
+.ic--parents { margin-top: calc(var(--u) * .8); font: 600 calc(var(--u) * 4.1)/1.4 'Cormorant Garamond', Georgia, serif; color: #5A4330; }
+/* the parents on one line where it fits; if not, the line breaks after the "&" */
+.ic--parents span { display: inline-block; }
+.ic--amp { margin: calc(var(--u) * 4) 0 calc(var(--u) * 2); font: 400 calc(var(--u) * 8.5)/1 'Alex Brush', cursive; color: #B08A4E; }
+
+/* the frame fades in as it comes into view, then the lines inside it one after another */
+.js .invite__card { opacity: 0; transform: translateY(24px); }
+.js .invite__card .ic { opacity: 0; transform: translateY(10px); }
+.invite.is-shown .invite__card { opacity: 1; transform: none; transition: opacity 1.2s ease, transform 1.4s cubic-bezier(.22, .8, .24, 1); }
+.invite.is-shown .invite__card .ic {
+  opacity: 1; transform: none;
+  transition: opacity 1s ease, transform 1.2s cubic-bezier(.22, .8, .24, 1);
+  transition-delay: calc(var(--i, 0) * .12s + .45s);
+}
+
+/* ---------- the date: scratch the locket cover in the gold medallion ----------
+   media/medallion.webp: the round gold frame, square, transparent; its round opening is centred
+   49.44% across and 51.95% down, 38.6% of its width across (to the inner beads).
+   Under it, in that opening (drawn a little larger, so its edge is hidden under the beads):
+   the date on cream, and over the date the canvas with the locket cover (media/locket-cover.webp),
+   which the guest scratches away (script.js). The frame is on top of both.
+   --mw: the medallion's width. */
+.medal {
+  --mw: min(calc(100vw - 40px), 400px);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 13vh 16px 0;
+}
+.medal__eyebrow { margin: 0; font: 600 .8rem/1.4 'Cormorant Garamond', Georgia, serif; letter-spacing: .3em; padding-left: .3em; text-transform: uppercase; color: #A07A3E; }
+.medal__title { margin: .5rem 0 0; max-width: 15em; font: 400 clamp(2.1rem, 9.4vw, 2.9rem)/1.12 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426; text-wrap: balance; }
+
+.medal__piece { position: relative; width: var(--mw); aspect-ratio: 1; margin-top: 1.4rem; }
+.medal__date, .medal__foil {
+  position: absolute; left: 9.57%; top: 12.074%; width: 79.745%; aspect-ratio: 1; border-radius: 50%;
+}
+.medal__frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* the date: on cream, slightly sunk, one line under another */
+.medal__date {
+  container-type: inline-size;   /* cqw: 1% of the opening's width, so the date scales with it */
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0;   /* (no cqw padding here: on the container itself it would count the screen's width) */
+  background: radial-gradient(circle closest-side, #FCF6EA 0, #F6EAD3 70%, #EAD5B0 100%);
+  box-shadow: inset 0 0 4cqw rgba(110, 76, 28, .28);
+}
+.ld { display: block; }
+.ld--weekday { font: 600 5.6cqw/1.3 'Cormorant Garamond', Georgia, serif; letter-spacing: .3em; padding-left: .3em; text-transform: uppercase; color: #A07A3E; }
+.ld--day { margin-top: 1cqw; font: 400 26cqw/1 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426; }
+.ld--month { margin-top: 1cqw; font: 600 8.2cqw/1.2 'Cormorant Garamond', Georgia, serif; letter-spacing: .06em; color: #5A4330; }
+.ld--time { margin-top: 2.6cqw; font: italic 500 6.2cqw/1.3 'Cormorant Garamond', Georgia, serif; color: #8E6E4A; }
+
+/* the locket cover: scratched with a finger (or the mouse); the page doesn't scroll while
+   scratching on it. When enough is gone, the rest melts away. */
+.medal__foil { cursor: grab; touch-action: none; transition: opacity 1s ease; }
+.medal__foil:active { cursor: grabbing; }
+.medal__foil:focus-visible { outline: 2px solid #B8892F; outline-offset: 4px; }
+.medal.is-revealed .medal__foil { opacity: 0; pointer-events: none; }
+
+/* (the slow gleam across the cover, and its twinkling zari, are drawn on the canvas: script.js) */
+
+/* the cartoon hand (media/hand.webp, 328 × 380, a glove pointing up with its soft shadow in the
+   picture itself (a CSS shadow on something moving is redrawn on every frame), its fingertip 50%
+   across and 6.4% down): rubs to and fro over the gold, as if scratching, with its fingertip near
+   the middle; gone at the first scratch */
+.medal__hand {
+  position: absolute; left: 40%; top: 41%; width: 19.7%; height: auto;
+  pointer-events: none; transform-origin: 50% 6.4%;
+  opacity: 0;
+  animation: rub 2.8s ease-in-out .6s infinite;
+}
+@keyframes rub {
+  0%   { opacity: 0; transform: translate(-80%, -45%) rotate(-22deg); }
+  12%  { opacity: 1; }
+  28%  { transform: translate(45%, -15%) rotate(-10deg); }
+  46%  { transform: translate(-65%, 15%) rotate(-22deg); }
+  64%  { transform: translate(50%, 40%) rotate(-10deg); }
+  80%  { opacity: 1; }
+  92%, 100% { opacity: 0; transform: translate(-30%, 65%) rotate(-18deg); }
+}
+.medal.is-scratched .medal__hand { animation: none; opacity: 0; transition: opacity .3s; }
+
+/* revealed: a soft halo of gold light behind the frame glows once (a light of its own that only
+   fades in and out, not a shadow on the frame, which would be redrawn on every frame) */
+.medal__piece::before {
+  content: ""; position: absolute; inset: -6%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 226, 150, 0) 58%, rgba(244, 204, 118, .6) 76%, rgba(244, 204, 118, 0) 100%);
+  opacity: 0;
+}
+.medal.is-revealed .medal__piece::before { animation: glow 2s ease .3s 1 backwards; }
+@keyframes glow { 0%, 100% { opacity: 0; } 40% { opacity: 1; } }
+
+.medal__hint {
+  margin: 1.1rem 0 0; font: 600 .74rem/1.4 'Cormorant Garamond', Georgia, serif; letter-spacing: .3em; padding-left: .3em;
+  text-transform: uppercase; color: #8E6E4A;
+  animation: hint 2.4s ease-in-out infinite;
+}
+@keyframes hint { 50% { opacity: .45; } }
+.medal.is-revealed .medal__hint { opacity: 0; animation: none; transition: opacity .6s; }
+
+/* the eyebrow and title fade in as they come into view */
+.js .medal__eyebrow, .js .medal__title { opacity: 0; transform: translateY(14px); }
+.medal.is-shown .medal__eyebrow, .medal.is-shown .medal__title { opacity: 1; transform: none; transition: opacity 1s ease, transform 1.2s cubic-bezier(.22, .8, .24, 1); }
+.medal.is-shown .medal__title { transition-delay: .15s; }
+
+/* ---------- the ring ceremony ----------
+   media/vine.webp: the gold vine with white roses (1200 × 153), a divider at the top.
+   media/photo-frame.webp: the ornate gold frame with roses and a ribbon (973 × 1487, transparent);
+   its opening is 79–928 px across and 105–1436 px down. The photo sits behind the frame, filling
+   the opening (6 px more on each side, tucked under the gold).
+   --pw: the frame's width. */
+.event {
+  --pw: min(calc(100vw - 48px), 380px);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 14vh 16px 0;
+}
+/* wider than the screen, so its tapered ends run off both sides (centred: it overflows evenly;
+   the page clips anything wider than the screen) */
+.event__vine { width: min(112vw, 820px); max-width: none; height: auto; flex: none; }
+.event__eyebrow { margin: 2.2rem 0 0; font: 600 .8rem/1.4 'Cormorant Garamond', Georgia, serif; letter-spacing: .3em; padding-left: .3em; text-transform: uppercase; color: #A07A3E; }
+.event__title { margin: .4rem 0 0; font: 400 clamp(2.3rem, 10vw, 3.1rem)/1.1 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426; text-wrap: balance; }
+
+.event__photo { position: relative; width: var(--pw); aspect-ratio: 973 / 1487; margin: 1.6rem 0 0; overflow: hidden; }
+.event__pic {
+  position: absolute; left: 7.503%; top: 6.658%; width: 88.489%; height: 90.316%;
+  object-fit: cover; object-position: 50% 50%;
+  background: #EFE2CC;   /* (the video's own box, until its first frame is drawn) */
+}
+.event__frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* where the film waits for a tap (less motion, or a low-end phone): a small cream play mark */
+.event__photo.is-tap .event__pic { cursor: pointer; }
+.event__photo.is-tap::after {
+  content: ""; position: absolute; left: 50%; top: 52%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
+  border-radius: 50%; pointer-events: none;
+  background: rgba(252, 246, 234, .85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='%237A5426'/%3E%3C/svg%3E") 55% 50% / 26px no-repeat;
+  box-shadow: 0 4px 14px rgba(74, 46, 26, .2);
+  transition: opacity .3s;
+}
+.event__photo.is-tap.is-playing::after { opacity: 0; }
+
+/* when and where: no boxes, one line under another */
+.event__details { margin-top: 1.8rem; display: flex; flex-direction: column; align-items: center; max-width: 24rem; }
+.ev { margin: 0; text-wrap: balance; }
+.ev--when { font: 600 1.5rem/1.4 'Cormorant Garamond', Georgia, serif; letter-spacing: .03em; color: #5A4330; }
+.ev--time { margin-top: .3rem; font: italic 500 1.3rem/1.4 'Cormorant Garamond', Georgia, serif; color: #8E6E4A; }
+.ev--rule { width: 5.5rem; height: 1px; margin: 1.1rem 0; background: linear-gradient(90deg, rgba(176, 138, 78, 0), #B08A4E 50%, rgba(176, 138, 78, 0)); }
+.ev--venue { font: 400 clamp(2.8rem, 12vw, 3.5rem)/1.2 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426; }
+.ev--address { margin-top: .6rem; font: italic 500 1.25rem/1.5 'Cormorant Garamond', Georgia, serif; color: #8E6E4A; }
+
+/* Get directions: a small gold-outlined pill */
+.ev--actions { margin-top: 1.4rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; }
+.ev-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: .7rem 1.3rem .7rem 1.5rem; border-radius: 999px;
+  border: 1px solid rgba(160, 122, 62, .65); background: rgba(252, 246, 234, .7);
+  font: 600 .85rem/1.2 'Cormorant Garamond', Georgia, serif; letter-spacing: .24em; text-transform: uppercase;
+  color: #6E4E22; text-decoration: none; cursor: pointer;
+  transition: background-color .3s, color .3s, border-color .3s;
+}
+.ev-btn:hover { background: #B08A4E; border-color: #B08A4E; color: #FCF6EA; }
+.ev-btn:active { transform: scale(.97); }
+.ev-btn:focus-visible { outline: 2px solid #B8892F; outline-offset: 3px; }
+
+/* The countdown: media/countdown.webp (1200 × 557, transparent), a gold rod with roses and four
+   hanging gold frames. Each frame's opening (in % of the picture) is 17.7% wide, starting
+   3.73%, 27.61%, 54.85% and 78.73% across, from 28.65% to 89.83% down. Each number sits in one,
+   with its label under it. --cw: the picture's width. */
+.count {
+  --cw: min(calc(100vw - 16px), 600px);
+  position: relative; width: var(--cw); aspect-ratio: 1200 / 557; margin-top: 3rem; flex: none;
+}
+.count__art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.count__cell {
+  position: absolute; top: 28.65%; height: 61.18%; width: 17.7%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  /* a soft cream inside each frame, so the numbers read clearly over the wallpaper's flowers */
+  background: radial-gradient(closest-side, rgba(250, 243, 230, .92), rgba(248, 238, 222, .72));
+  border-radius: calc(var(--cw) * .012);
+}
+.count__cell--0 { left: 3.73%; }
+.count__cell--1 { left: 27.61%; }
+.count__cell--2 { left: 54.85%; }
+.count__cell--3 { left: 78.73%; }
+.count__num {
+  font: 600 calc(var(--cw) * .078)/1 'Cormorant Garamond', Georgia, serif; color: #7A5426;
+  font-variant-numeric: lining-nums tabular-nums;
+  animation: none .5s cubic-bezier(.22, .8, .24, 1);
+}
+.count__label {
+  margin-top: calc(var(--cw) * .014);
+  font: 600 max(8.5px, calc(var(--cw) * .024))/1.2 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: .14em; padding-left: .14em; text-transform: uppercase; color: #8E6E4A;
+}
+/* a number that changes fades in afresh (two names for the same fade, used in turn by script.js) */
+@keyframes countA { from { opacity: .15; transform: translateY(-.18em); } to { opacity: 1; transform: none; } }
+@keyframes countB { from { opacity: .15; transform: translateY(-.18em); } to { opacity: 1; transform: none; } }
+.count__done {
+  position: absolute; left: 0; right: 0; top: 100%; margin: .6rem 0 0;
+  font: 400 1.9rem/1.2 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426;
+}
+
+/* as it comes into view: the vine grows out from the middle, the heading rises, the photo
+   settles into the frame, then the details, one line after another */
+.js .event__vine { clip-path: inset(0 50% 0 50%); }
+.js .event__eyebrow, .js .event__title, .js .ev { opacity: 0; transform: translateY(14px); }
+.js .event__photo { opacity: 0; transform: translateY(20px); }
+.js .event__pic { transform: scale(1.06); }
+.event.is-shown .event__vine { clip-path: inset(0 0 0 0); transition: clip-path 1.8s cubic-bezier(.45, .05, .2, 1); }
+.event.is-shown .event__eyebrow, .event.is-shown .event__title, .event.is-shown .ev,
+.event.is-shown .event__photo { opacity: 1; transform: none; transition: opacity 1s ease, transform 1.2s cubic-bezier(.22, .8, .24, 1); }
+.event.is-shown .event__eyebrow { transition-delay: .5s; }
+.event.is-shown .event__title { transition-delay: .65s; }
+.event.is-shown .event__photo { transition-delay: .8s; }
+.event.is-shown .event__pic { transform: none; transition: transform 2.4s cubic-bezier(.22, .8, .24, 1) .8s; }
+.event.is-shown .ev { transition-delay: calc(var(--i, 0) * .1s + 1.1s); }
+
+@media (prefers-reduced-motion: reduce) {
+  .event.is-shown .event__pic { transition: none; }
+  .event.is-shown .event__vine { transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .medal__hint { animation: none; }
+  .medal__hand { animation: none; opacity: 1; transform: rotate(-16deg); }
+  .medal.is-revealed .medal__piece::before { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film__ring i { animation: none; transform: scale(1); opacity: .9; }
+  .film__ring i + i { display: none; }
+  .invite.is-shown .invite__card, .invite.is-shown .invite__card .ic { transition: opacity .6s ease; transition-delay: 0s; }
+}
+
+/* ---------- RSVP ----------
+   media/rsvp-frame.webp (936 × 1430, transparent): a thin double gold line with a white rose at the
+   top and a small crest at the foot. Drawn as a border-image like the invitation's frame: cut 150 px
+   from the top (the rose and the corners), 70 from the bottom (the crest and the corners) and 30
+   from each side (the double lines), at the frame's own scale, so only the straight sides grow
+   when the form needs more room. It is never shorter than the picture itself.
+   --rw: the frame's width. */
+.rsvp {
+  display: flex; justify-content: center;
+  padding: 16vh 16px 0;
+}
+.rsvp__card {
+  --rw: min(calc(100vw - 32px), 440px);
+  position: relative;
+  width: var(--rw); min-height: calc(var(--rw) * 1430 / 936);
+  border-style: solid; border-color: transparent;
+  border-width: calc(var(--rw) * 150 / 936) calc(var(--rw) * 30 / 936) calc(var(--rw) * 70 / 936);
+  border-image: url("media/rsvp-frame.webp") 150 30 70 / 1 / 0 stretch;
+  padding: .4rem calc(var(--rw) * .075) 2.2rem;
+  background: radial-gradient(closest-side, rgba(250, 242, 228, .92), rgba(248, 237, 220, .7) 70%, rgba(248, 237, 220, 0)) padding-box;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.rsvp__eyebrow { margin: 0; font: 600 .78rem/1.4 'Cormorant Garamond', Georgia, serif; letter-spacing: .3em; padding-left: .3em; text-transform: uppercase; color: #A07A3E; }
+.rsvp__title { margin: .35rem 0 0; font: 400 clamp(2.2rem, 10vw, 2.9rem)/1.1 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426; }
+.rsvp__by { margin: .45rem 0 0; font: italic 500 1.02rem/1.4 'Cormorant Garamond', Georgia, serif; color: #8E6E4A; }
+.rsvp__pane { width: 100%; }
+
+/* the form: no boxes; each field is a line that turns gold */
+.rf { display: flex; flex-direction: column; align-items: stretch; margin-top: 1.6rem; text-align: left; }
+.rf__field { position: relative; margin-top: .4rem; }
+.rf__input {
+  display: block; width: 100%; margin: 0; padding: 1.15rem 0 .45rem;
+  border: 0; border-bottom: 1px solid rgba(160, 122, 62, .42); border-radius: 0; background: transparent;
+  font: 500 1.15rem/1.35 'Cormorant Garamond', Georgia, serif; color: #4A3524;   /* 18px and up: phones keep their zoom on focus */
+  outline: none; -webkit-appearance: none; appearance: none;
+}
+.rf__input--note { resize: none; overflow: hidden; min-height: 2.9rem; }
+.rf__label {
+  position: absolute; left: 0; top: 1.2rem; pointer-events: none;
+  font: 500 1.08rem/1.3 'Cormorant Garamond', Georgia, serif; color: #9A7F5E;
+  transform-origin: 0 0; transition: transform .35s cubic-bezier(.22, .8, .24, 1), color .35s, letter-spacing .35s;
+}
+.rf__label i { font-size: .88em; opacity: .8; }
+/* the label rises out of the way once the field is in use */
+.rf__input:focus + .rf__label, .rf__input:not(:placeholder-shown) + .rf__label {
+  transform: translateY(-1.15rem) scale(.74); color: #A07A3E; letter-spacing: .14em; text-transform: uppercase;
+}
+/* the gold line draws out from the middle */
+.rf__line {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px;
+  background: linear-gradient(90deg, #C9A35C, #A47A36, #C9A35C);
+  transform: scaleX(0); transition: transform .5s cubic-bezier(.22, .8, .24, 1);
+}
+.rf__input:focus ~ .rf__line { transform: scaleX(1); }
+
+/* will you be there? two choices, and a gold pill that glides to the one picked */
+.rf__choice { margin: 1.7rem 0 0; padding: 0; border: 0; min-width: 0; }
+.rf__legend {
+  display: block; padding: 0; margin: 0 0 .7rem; text-align: center; width: 100%;
+  font: 600 .72rem/1.4 'Cormorant Garamond', Georgia, serif; letter-spacing: .24em; text-transform: uppercase; color: #A07A3E;
+}
+.rf__toggle {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr;
+  padding: 4px; border-radius: 999px;
+  border: 1px solid rgba(160, 122, 62, .45); background: rgba(252, 246, 234, .6);
+}
+.rf__glide {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px;
+  background: linear-gradient(135deg, #CDA761, #A47A36);
+  box-shadow: 0 3px 10px rgba(122, 84, 38, .25);
+  transition: transform .5s cubic-bezier(.65, .05, .25, 1);
+}
+.rf__toggle.is-no .rf__glide { transform: translateX(100%); }
+.rf__opt { position: relative; display: flex; cursor: pointer; }
+.rf__opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rf__opt span {
+  flex: 1; padding: .78rem .4rem; text-align: center;
+  font: 600 1rem/1.2 'Cormorant Garamond', Georgia, serif; color: #7A5426;
+  transition: color .4s;
+}
+.rf__opt input:checked + span { color: #FFF8EC; }
+.rf__opt input:focus-visible + span { outline: 2px solid #B8892F; outline-offset: 2px; border-radius: 999px; }
+
+/* guests: opens only for "Joyfully accept" */
+.rf__more { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .5s cubic-bezier(.22, .8, .24, 1), opacity .4s; }
+.rf__more.is-closed { grid-template-rows: 0fr; opacity: 0; }
+.rf__more-in { overflow: hidden; min-height: 0; }
+.rf__guests { padding-top: 1.5rem; display: flex; flex-direction: column; align-items: center; }
+.rf__stepper { display: flex; align-items: center; gap: 1.4rem; }
+.rf__step {
+  width: 44px; height: 44px; border-radius: 50%; padding: 0;
+  border: 1px solid rgba(160, 122, 62, .55); background: rgba(252, 246, 234, .7);
+  font: 500 1.4rem/1 'Cormorant Garamond', Georgia, serif; color: #7A5426; cursor: pointer;
+  transition: background-color .3s, color .3s, opacity .3s, transform .15s;
+}
+.rf__step:hover:not(:disabled) { background: #B08A4E; color: #FFF8EC; }
+.rf__step:active:not(:disabled) { transform: scale(.92); }
+.rf__step:disabled { opacity: .35; cursor: default; }
+.rf__step:focus-visible { outline: 2px solid #B8892F; outline-offset: 3px; }
+.rf__count {
+  min-width: 2ch; text-align: center;
+  font: 600 2rem/1 'Cormorant Garamond', Georgia, serif; color: #7A5426; font-variant-numeric: lining-nums tabular-nums;
+  animation: none .45s cubic-bezier(.22, .8, .24, 1);
+}
+
+.rf__field--note { margin-top: 1.4rem; }
+.rf__error { min-height: 1.3em; margin: .8rem 0 0; text-align: center; font: italic 500 .98rem/1.3 'Cormorant Garamond', Georgia, serif; color: #9B3B2E; }
+
+/* send: a gold pill, with a slow shine when pointed at */
+.rf__send {
+  position: relative; overflow: hidden; align-self: center;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 50px; margin-top: .5rem; padding: 1rem 2.3rem 1rem 2.6rem; border: 0; border-radius: 999px;
+  background: linear-gradient(135deg, #CDA761, #A47A36);
+  box-shadow: 0 8px 20px rgba(122, 84, 38, .25);
+  font: 600 .8rem/1 'Cormorant Garamond', Georgia, serif; letter-spacing: .26em; text-transform: uppercase; color: #FFF8EC;
+  cursor: pointer; transition: transform .2s, box-shadow .3s;
+}
+.rf__send::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 50%;
+  background: linear-gradient(105deg, transparent, rgba(255, 250, 230, .45), transparent);
+  transform: translateX(0); transition: transform .9s ease;
+}
+.rf__send:hover::after, .rf__send:focus-visible::after { transform: translateX(380%); }
+.rf__send:active { transform: scale(.97); }
+.rf__send:focus-visible { outline: 2px solid #B8892F; outline-offset: 3px; }
+/* sending: three soft dots */
+.rf__dots { display: none; gap: 4px; }
+.rf__dots i { width: 4px; height: 4px; border-radius: 50%; background: #FFF8EC; animation: dot 1s ease-in-out infinite; }
+.rf__dots i:nth-child(2) { animation-delay: .15s; }
+.rf__dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+.rf__send.is-sending { cursor: default; }
+.rf__send.is-sending .rf__dots { display: inline-flex; }
+.rf__check:not(:empty) { margin-top: 1rem; display: flex; justify-content: center; }
+
+/* thank you: a gold ring draws itself, then a tick, and a few sparks fly out */
+/* (centred in the room left in the frame under the heading) */
+.rsvp__done { flex: 1; margin-top: 1rem; padding-bottom: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; outline: none; }
+.rsvp__done[hidden] { display: none; }
+.rd__seal-wrap { position: relative; width: 84px; height: 84px; }
+.rd__seal { width: 100%; height: 100%; overflow: visible; }
+.rd__ring, .rd__tick { fill: none; stroke: #B08A4E; stroke-linecap: round; stroke-linejoin: round; }
+.rd__ring { stroke-width: 1.6; stroke-dasharray: 214; stroke-dashoffset: 0; transform: rotate(-90deg); transform-origin: 40px 40px; }
+.rd__tick { stroke-width: 2.6; stroke-dasharray: 40; stroke-dashoffset: 0; }
+.rsvp__done.is-live .rd__ring { animation: draw-ring 1s cubic-bezier(.65, .05, .25, 1) both; }
+.rsvp__done.is-live .rd__tick { animation: draw-tick .5s cubic-bezier(.22, .8, .24, 1) .85s both; }
+@keyframes draw-ring { from { stroke-dashoffset: 214; } }
+@keyframes draw-tick { from { stroke-dashoffset: 40; } }
+.rd__glints { position: absolute; left: 50%; top: 50%; }
+.rd__glints i {
+  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%;
+  background: radial-gradient(circle, #FFF6D6, #D9B262 60%, rgba(217, 178, 98, 0));
+  opacity: 0;
+}
+.rsvp__done.is-live .rd__glints i { animation: glint 1.1s cubic-bezier(.22, .8, .24, 1) 1s both; }
+.rd__glints i:nth-child(1) { --a: 0deg; }   .rd__glints i:nth-child(2) { --a: 36deg; }
+.rd__glints i:nth-child(3) { --a: 72deg; }  .rd__glints i:nth-child(4) { --a: 108deg; }
+.rd__glints i:nth-child(5) { --a: 144deg; } .rd__glints i:nth-child(6) { --a: 180deg; }
+.rd__glints i:nth-child(7) { --a: 216deg; } .rd__glints i:nth-child(8) { --a: 252deg; }
+.rd__glints i:nth-child(9) { --a: 288deg; } .rd__glints i:nth-child(10) { --a: 324deg; }
+.rsvp__done.is-live .rd__glints i:nth-child(even) { animation-delay: 1.08s; }
+.rd__glints i:nth-child(even) { width: 4px; height: 4px; left: -2px; top: -2px; }
+@keyframes glint {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-30px) scale(.4); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-66px) scale(1); }
+}
+.rd__thanks { margin: 1.1rem 0 0; font: 400 2.3rem/1.15 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426; }
+.rd__note { margin: .6rem 0 0; max-width: 22rem; font: italic 500 1.05rem/1.5 'Cormorant Garamond', Georgia, serif; color: #6B5238; text-wrap: balance; }
+.rd__actions { margin-top: 1.3rem; display: flex; flex-direction: column; align-items: center; gap: .55rem; }
+.rd__link {
+  padding: .5rem .8rem; border: 0; background: none; cursor: pointer;
+  font: 600 .74rem/1.3 'Cormorant Garamond', Georgia, serif; letter-spacing: .22em; text-transform: uppercase; color: #8A6226;
+  text-decoration: underline; text-decoration-color: rgba(160, 122, 62, .45); text-underline-offset: .35em;
+}
+.rd__link:hover { color: #5A4330; }
+.rd__link:focus-visible { outline: 2px solid #B8892F; outline-offset: 2px; border-radius: 4px; }
+.rd__link[hidden] { display: none; }
+.rd__status { min-height: 1.2em; margin: .4rem 0 0; font: italic 500 .95rem/1.3 'Cormorant Garamond', Georgia, serif; color: #8E6E4A; }
+.rsvp__done.is-live .rd__thanks, .rsvp__done.is-live .rd__note, .rsvp__done.is-live .rd__actions { animation: rise 1s cubic-bezier(.22, .8, .24, 1) both; }
+.rsvp__done.is-live .rd__thanks { animation-delay: .9s; }
+.rsvp__done.is-live .rd__note { animation-delay: 1.05s; }
+.rsvp__done.is-live .rd__actions { animation-delay: 1.2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* switching between the form and the thank-you: a soft fade */
+.rsvp__pane { transition: opacity .35s ease, transform .35s ease; }
+.rsvp__pane.is-leaving { opacity: 0; transform: translateY(-8px); }
+
+/* as it comes into view: the frame unfolds downwards from the rose, then each line rises in turn */
+.js .rsvp__card { clip-path: inset(0 0 100% 0); opacity: 0; }
+.js .rsvp .r-in { opacity: 0; transform: translateY(14px); }
+.rsvp.is-shown .rsvp__card { clip-path: inset(0 0 0 0); opacity: 1; transition: clip-path 1.6s cubic-bezier(.45, .05, .2, 1), opacity .6s ease; }
+.rsvp.is-shown .r-in { opacity: 1; transform: none; transition: opacity 1s ease, transform 1.2s cubic-bezier(.22, .8, .24, 1); transition-delay: calc(var(--i, 0) * .1s + .7s); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rsvp.is-shown .rsvp__card { transition: opacity .6s ease; }
+  .rsvp.is-shown .r-in { transition: opacity .6s ease; transition-delay: 0s; }
+  .rf__glide, .rf__more, .rf__line, .rf__label { transition: none; }
+  .rsvp__done.is-live .rd__ring, .rsvp__done.is-live .rd__tick, .rsvp__done.is-live .rd__glints i,
+  .rsvp__done.is-live .rd__thanks, .rsvp__done.is-live .rd__note, .rsvp__done.is-live .rd__actions { animation: none; }
+}
+
+/* ---------- the ending ----------
+   media/ending.webp (941 × 1672): a garden swing under a gilded arch of white roses at sunset. Its
+   top half is open cream sky (the arch starts 49% down; the rose vines climb the sides), and the
+   closing words sit in it: the words come first and the picture is pulled up under them, so longer
+   words push the picture down rather than run into the arch. Its top fades into the page.
+   --w: the picture's width. */
+.ending {
+  --w: min(100vw, 560px);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding-top: 18vh;
+}
+.ending__words { position: relative; z-index: 1; max-width: calc(var(--w) * .6); padding: 0 4px; }
+.ending__title { margin: 0; font: 400 clamp(2.6rem, 12vw, 3.4rem)/1.05 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426; }
+.ending__text { margin: .7rem 0 0; font: italic 500 1.08rem/1.5 'Cormorant Garamond', Georgia, serif; color: #6B5238; text-wrap: balance; }
+.ending__names { margin: 1rem 0 0; font: 400 clamp(1.9rem, 8.6vw, 2.4rem)/1.15 'Alex Brush', 'Cormorant Garamond', cursive; color: #7A5426; }
+.ending__line { margin: .35rem 0 0; font: 600 .74rem/1.5 'Cormorant Garamond', Georgia, serif; letter-spacing: .24em; padding-left: .24em; text-transform: uppercase; color: #A07A3E; }
+.ending__date { margin: .3rem 0 0; font: italic 500 1rem/1.4 'Cormorant Garamond', Georgia, serif; color: #8E6E4A; }
+.ending__made { margin: 1.1rem 0 0; font: 500 .9rem/1.45 'Cormorant Garamond', Georgia, serif; letter-spacing: .02em; color: #8E6E4A; }
+.ending__made a { font-weight: 700; color: #7A5426; text-decoration: none; border-bottom: 1px solid rgba(160, 122, 62, .45); }
+.ending__made a:focus-visible { outline: 2px solid #B8892F; outline-offset: 3px; border-radius: 2px; }
+
+.ending__scene {
+  position: relative; flex: none;
+  width: var(--w); aspect-ratio: 941 / 1672;
+  margin-top: calc(var(--w) * -.62);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
+}
+.ending__scene img { display: block; width: 100%; height: 100%; }
+/* wider screens: its sides fade into the page too */
+@media (min-width: 560px) {
+  .ending__scene {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(to bottom, transparent 0, #000 30%), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+            mask-composite: intersect;
+  }
+}
+
+/* the two lanterns glow, each flickering at its own pace (their flames: 12.75% and 86.8% across,
+   89.4% down) */
+.ending__glow {
+  position: absolute; top: 89.4%; width: 26%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%); pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 214, 130, .55), rgba(255, 200, 110, .18) 45%, rgba(255, 200, 110, 0) 70%);
+  animation: flicker 3.4s ease-in-out infinite;
+}
+.ending__glow--l { left: 12.75%; }
+.ending__glow--r { left: 86.8%; animation-duration: 4.1s; animation-delay: -1.3s; }
+@keyframes flicker {
+  0%, 100% { opacity: .7; }
+  22% { opacity: 1; }
+  38% { opacity: .78; }
+  55% { opacity: .95; }
+  74% { opacity: .66; }
+}
+
+/* a few cream petals drifting down over the scene */
+.ending__petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ending__petals i {
+  position: absolute; top: 34%; width: 9px; height: 12px;
+  border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #FFF8EA, #EFDDBB);
+  box-shadow: 0 1px 2px rgba(120, 90, 40, .15);
+  opacity: 0; animation: petal 11s linear infinite;
+}
+.ending__petals i:nth-child(1) { left: 22%; animation-delay: 0s; }
+.ending__petals i:nth-child(2) { left: 46%; animation-delay: -3.6s; animation-duration: 13s; }
+.ending__petals i:nth-child(3) { left: 68%; animation-delay: -7.2s; }
+.ending__petals i:nth-child(4) { left: 34%; animation-delay: -9.4s; animation-duration: 14s; width: 7px; height: 10px; }
+.ending__petals i:nth-child(5) { left: 80%; animation-delay: -5s; animation-duration: 12s; width: 7px; height: 10px; }
+.ending__petals i:nth-child(6) { left: 56%; animation-delay: -1.8s; animation-duration: 15s; }
+@keyframes petal {
+  0%   { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  10%  { opacity: .95; }
+  50%  { transform: translate(calc(var(--w) * .06), calc(var(--w) * .45)) rotate(160deg); }
+  85%  { opacity: .9; }
+  100% { opacity: 0; transform: translate(calc(var(--w) * -.03), calc(var(--w) * .95)) rotate(320deg); }
+}
+/* modest phones: three petals, not six */
+.mid .ending__petals i:nth-child(n+4) { display: none; }
+
+/* as it comes into view: the words rise in turn, and the scene settles in */
+.js .ending .e-in { opacity: 0; transform: translateY(14px); }
+.js .ending__scene { opacity: 0; }
+.ending.is-shown .e-in { opacity: 1; transform: none; transition: opacity 1s ease, transform 1.2s cubic-bezier(.22, .8, .24, 1); transition-delay: calc(var(--i, 0) * .12s); }
+.ending.is-shown .ending__scene { opacity: 1; transition: opacity 1.6s ease .3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ending__glow { animation: none; opacity: .85; }
+  .ending__petals { display: none; }
+  .ending.is-shown .e-in { transition: opacity .6s ease; transition-delay: 0s; }
+}
+
+/* ---------- modest phones (html.mid: dv.js, from the phone's memory, or once DV.adapt has seen
+   this one fall behind) ----------
+   The two reveals that grow a clip-path (the vine, the RSVP frame) simply fade in instead: a
+   growing clip-path is redrawn on every frame of its run. */
+.js.mid .event__vine { clip-path: none; opacity: 0; }
+.mid .event.is-shown .event__vine { clip-path: none; opacity: 1; transition: opacity 1.2s ease; }
+.js.mid .rsvp__card { clip-path: none; }
+.mid .rsvp.is-shown .rsvp__card { clip-path: none; transition: opacity .9s ease; }
+
+/* ---------- the song's button (bottom right) ----------
+   A cream circle with a gold ring and its diamond, which sways while the song plays, with a soft
+   ripple going out from it. The whole picture moves (not a shape inside it), so the phone's
+   graphics chip does the work; on a modest phone only the sway stays. */
+.music-btn {
+  position: fixed; z-index: 25;
+  right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  width: 46px; height: 46px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid rgba(184, 137, 47, .6); border-radius: 50%;
+  background: rgba(251, 245, 234, .94);
+  box-shadow: inset 0 0 0 3px rgba(251, 245, 234, .94), inset 0 0 0 4px rgba(184, 137, 47, .45), 0 4px 14px rgba(74, 46, 26, .16);
+}
+.music-btn[hidden] { display: none; }
+.music-btn svg { width: 26px; height: 26px; overflow: visible; transform-origin: 50% 70%; animation: ring-sway 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes ring-sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.music-btn::after {
+  content: ""; position: absolute; inset: -1px; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(184, 137, 47, .55);
+  animation: ripple 2.4s ease-out infinite;
+}
+@keyframes ripple { from { transform: scale(1); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
+.music-btn.is-off svg { animation: none; opacity: .5; }
+.music-btn.is-off::after { animation: none; opacity: 0; }
+.music-btn:active { transform: scale(.94); }
+.music-btn:focus-visible { outline: 2px solid #B8892F; outline-offset: 3px; }
+.mid .music-btn::after { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .music-btn svg, .music-btn::after { animation: none; }
+  .music-btn::after { opacity: 0; }
+}
+
+.no-script { padding: 2rem; text-align: center; background: #F2E0CA; color: #7A5426; }
+.ev--address { overflow-wrap: anywhere; max-width: 32rem; margin-left: auto; margin-right: auto; }

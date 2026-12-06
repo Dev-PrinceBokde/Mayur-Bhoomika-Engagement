@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mayur &amp; Bhumika · Engagement</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Join Mayur and Bhumika for their engagement on 11 December 2026 at 10:00 AM at Ambica vadi, Ranip, Ahmedabad.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Mayur &amp; Bhumika · Engagement">
+<meta property="og:description" content="11 December 2026 · 10:00 AM · Ambica vadi, Ranip, Ahmedabad">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F2E0CA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Alex+Brush&amp;display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/film-first.webp">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<noscript><div class="no-script"><h1>Mayur &amp; Bhumika</h1><p>Engagement · Friday, 11 December 2026 · 10:00 AM</p><p>Ambica vadi, SBI Bank Road, Navnirman High School Rd, Ranip, Ahmedabad</p><p>Enable JavaScript to enjoy the animated invitation.</p></div></noscript>
+<main>
+<!-- The opening film: tap, the ring box opens, and the film stops on its last frame. -->
+<section class="film" id="home" aria-label="Opening">
+  <!-- wide screens only: the film's own picture, softly blurred, fills the sides (style.css) -->
+  <div class="film__side" aria-hidden="true"><i></i><i></i></div>
+  <div class="film__stage">
+    <img class="film__still film__still--first" src="media/film-first.webp" alt="" decoding="async">
+    <video class="film__video" id="film" muted playsinline preload="auto" poster="media/film-first.webp" aria-hidden="true" tabindex="-1">
+      <!-- #t= starts the film at 0.5 s, the frame shown as film-first.webp (START in script.js) -->
+      <source src="media/film.mp4#t=0.5" type="video/mp4">
+      <source src="media/film.webm#t=0.5" type="video/webm">
+    </video>
+    <img class="film__still film__still--last" src="media/film-last.webp" alt="An open golden frame in a rose garden, with white roses and two rings below it" decoding="async">
+    <span class="film__ring" aria-hidden="true"><i></i><i></i></span>
+
+    <!-- written into the gold circle of the last frame (from content.js, by script.js):
+         each name with their family under it, "&" between them -->
+    <div class="film__details" id="details"></div>
+  </div>
+  <!-- once the film has finished, the wallpaper grows out of the cream floor of its last frame -->
+  <div class="film__floor" aria-hidden="true"></div>
+  <button class="film__tap" type="button" id="open" aria-label="Open the invitation"></button>
+  <!-- appears in the top-right corner once the film is playing; goes straight to the last frame -->
+  <button class="film__skip" type="button" id="skip">Skip</button>
+</section>
+
+<!-- After the film: the page scrolls on over the cream floral wallpaper (media/wallpaper.webp).
+     Scrolling is locked until the film has finished (script.js). -->
+<div class="scroller" id="invitation">
+  <!-- the invitation in the gold frame (media/frame.webp): the heading, the words, then each name
+       with their family (from content.js, by script.js) -->
+  <section class="invite" id="couple" aria-label="The invitation">
+    <div class="invite__card" id="card"></div>
+  </section>
+
+  <!-- the date, under a gold locket cover (media/locket-cover.webp) in the round gold medallion
+       frame (media/medallion.webp): scratch the gold away and the date shows (from content.js) -->
+  <section class="medal" id="date" aria-label="The date">
+    <p class="medal__eyebrow" id="medal-eyebrow"></p>
+    <h2 class="medal__title" id="medal-title"></h2>
+    <div class="medal__piece">
+      <div class="medal__date" id="medal-date"></div>
+      <canvas class="medal__foil" id="medal-foil" width="720" height="720" tabindex="0" role="button"></canvas>
+      <img class="medal__frame" src="media/medallion.webp" alt="" decoding="async">
+      <!-- a cartoon hand rubbing over the gold, until the first scratch -->
+      <img class="medal__hand" src="media/hand.webp" alt="" aria-hidden="true" decoding="async">
+    </div>
+    <p class="medal__hint" id="medal-hint"></p>
+  </section>
+
+  <!-- the ring ceremony: the gold vine (media/vine.webp), the heading, the couple's film in the
+       ornate gold frame (media/photo-frame.webp), when and where, then the countdown in the four
+       hanging gold frames (media/countdown.webp) (all from content.js) -->
+  <section class="event" id="event" aria-label="The ring ceremony">
+    <!-- (its size, so it has its height before it loads: a lazy picture with no height that runs
+         off the sides of the screen is never seen as coming near, and never loads) -->
+    <img class="event__vine" src="media/vine.webp" alt="" width="1200" height="153" decoding="async" loading="lazy">
+    <p class="event__eyebrow" id="event-eyebrow"></p>
+    <h2 class="event__title" id="event-title"></h2>
+    <figure class="event__photo">
+      <!-- the source is added by script.js as the film comes near, so it doesn't load before then -->
+      <video class="event__pic" id="event-vid" muted loop playsinline preload="none" poster="media/rings-first.webp" aria-hidden="true" tabindex="-1"></video>
+      <img class="event__frame" src="media/photo-frame.webp" alt="" decoding="async" loading="lazy">
+    </figure>
+    <div class="event__details" id="event-details"></div>
+
+    <div class="count" id="countdown" role="timer" aria-live="off">
+      <img class="count__art" src="media/countdown.webp" alt="" decoding="async" loading="lazy">
+    </div>
+  </section>
+
+  <!-- the ending: the words in the evening sky above the garden swing (media/ending.webp): the
+       rose arch, the swing with the two rings, the lanterns glowing (from content.js) -->
+  <footer class="ending" id="thanks">
+    <div class="ending__words">
+      <h2 class="ending__title e-in" id="end-title"></h2>
+      <p class="ending__text e-in" id="end-text"></p>
+      <p class="ending__names e-in" id="end-names"></p>
+      <p class="ending__line e-in" id="end-families"></p>
+      <p class="ending__date e-in" id="end-date"></p>
+    </div>
+    <div class="ending__scene">
+      <img src="media/ending.webp" alt="A garden at sunset: a cream swing hung under a gilded arch of white roses, two gold rings resting on its seat, lanterns glowing on either side" width="941" height="1672" loading="lazy" decoding="async">
+      <span class="ending__glow ending__glow--l" aria-hidden="true"></span>
+      <span class="ending__glow ending__glow--r" aria-hidden="true"></span>
+      <span class="ending__petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+  </footer>
+</div>
+</main>
+
+<!-- pause or play the song (shown once it starts; script.js, from music in content.js):
+     a gold ring with its diamond, swaying while the song plays -->
+<button class="music-btn" id="music-btn" type="button" aria-label="Pause the music" aria-pressed="true" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="g-ring" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F3D58E"/><stop offset=".55" stop-color="#C99A45"/><stop offset="1" stop-color="#8E6626"/>
+      </linearGradient>
+    </defs>
+    <circle cx="12" cy="15.2" r="5.9" fill="none" stroke="url(#g-ring)" stroke-width="2"/>
+    <path d="M9.2 6.4 10.6 4h2.8l1.4 2.4L12 9.6z" fill="#FFF8EA" stroke="#B08A4E" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M9.2 6.4h5.6M12 4v5.6" stroke="#C9A35C" stroke-width=".5"/>
+  </svg>
+</button>
+
+<script src="content.js"></script>
+<script src="assets/lib/dv.js"></script>
+
+
+<!-- smooth scrolling (assets/lib/vendor/README.txt) -->
+<script src="assets/lib/vendor/lenis.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

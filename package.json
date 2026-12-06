@@ -1,0 +1,7 @@
+{
+  "name": "mayur-bhumika-engagement",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "build": "node tools/build.mjs", "dev": "node tools/serve.mjs", "start": "node tools/serve.mjs" },
+  "engines": { "node": ">=20" }
+}
